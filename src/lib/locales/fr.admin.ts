@@ -1,6 +1,6 @@
 /* fr copy only the shop owner reads. Split from fr.ts for the 250-line limit. */
 export const frAdmin = {
-  aadmin.login.titlea: "Connexion admin",
+  "admin.login.title": "Connexion admin",
   "admin.login.body": "Connectez-vous pour gérer vos produits et commandes.",
   "admin.login.email": "E-mail",
   "admin.login.password": "Mot de passe",
@@ -45,6 +45,7 @@ export const frAdmin = {
   "admin.settings.returnsDays": "Délai de retour (jours)",
   "admin.settings.saved": "Paramètres enregistrés",
   "admin.delivery.title": "Paramètres de livraison",
+  "admin.delivery.tunisiaNote": "Les frais sont en dinars tunisiens (DT). Définissez un tarif forfaitaire ou un tarif par gouvernorat.",
   "admin.delivery.origin": "Wilaya d'expédition",
   "admin.delivery.originHint": "La wilaya depuis laquelle vous expédiez.",
   "admin.delivery.carrier": "Transporteur",
