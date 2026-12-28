@@ -86,8 +86,8 @@ create table if not exists public.store_settings (
   address             text,
 
   -- Commerce rules the storefront needs to render honestly.
-  currency            text not null default 'DZD',
-  delivery_fee_flat   int  not null default 600 check (delivery_fee_flat >= 0),
+  currency            text not null default 'TND',
+  delivery_fee_flat   int  not null default 7 check (delivery_fee_flat >= 0),
   delivery_wilayas    text[] not null default '{}',
   delivery_eta_days   int  not null default 3 check (delivery_eta_days >= 1),
   returns_days        int  not null default 14 check (returns_days >= 0),
@@ -1155,17 +1155,17 @@ insert into public.store_settings (
   free_shipping_threshold
 ) values (
   1,
-  'OpenStore DZ',
+  'OpenStore TN',
   'متجرك الإلكتروني — الدفع عند الاستلام',
   'This is the demo shop created by supabase/schema.sql. Edit it in Settings, or delete the demo products and add your own.',
-       'Demo SARL', '000000000000000', '00/00-0000000', '+213 555 00 00 00', '+213 555 00 00 00',
-  'Alger, Algeria',
-  600,
-  -- Empty means every wilaya. It was a list of Arabic names, which the checkout
+       null, null, null, null, null,
+  null,
+  7,
+  -- Empty means every governorate. It was a list of Arabic names, which the checkout
   -- (matching on the carrier's Latin names) filtered down to nothing.
   '{}',
   3, 14,
-  10000
+  0
 )
 on conflict (id) do nothing;
 
@@ -1180,16 +1180,16 @@ begin
 
   -- Two products: one single item, one pack. Prices and stock are the numbers the
   -- storefront and the seed-verification query in the README expect.
-  insert into public.categories (slug, name, name_fr, sort_order)
+  insert into public.categories (slug, name, name_fr, sort_order, is_active)
   values
-    ('shirts', 'قمصان', 'Chemises', 1),
-    ('packs',  'باقات', 'Packs',    2)
+    ('shirts', 'قمصان', 'Chemises', 1, false),
+    ('packs',  'باقات', 'Packs',    2, false)
   on conflict (slug) do nothing;
 
   insert into public.products (id, slug, name, name_fr, description, kind, status, category_id, published_at)
   values
-    ('11111111-1111-4111-8111-111111111111', 'shirt-demo',  'قميص قطني كلاسيكي',  'Chemise coton classique',  'قميص قطني 100% بقصة مريحة، مناسب للعمل والمناسبات اليومية.', 'single', 'published', (select id from public.categories where slug = 'shirts'), now()),
-    ('22222222-2222-4222-8222-222222222222', 'pack-demo',    'باك القميص + البنطال', 'Pack chemise + pantalon', 'باقة موفرة تجمع قميصاً وبنطالاً بسعر أقل من شرائهما منفصلين.', 'pack', 'published', (select id from public.categories where slug = 'packs'), now())
+    ('11111111-1111-4111-8111-111111111111', 'shirt-demo',  'قميص قطني كلاسيكي',  'Chemise coton classique',  'منتج تجريبي مخفي إلى حين إضافة منتجاتك وأسعارك.', 'single', 'draft', (select id from public.categories where slug = 'shirts'), null),
+    ('22222222-2222-4222-8222-222222222222', 'pack-demo',    'باك القميص + البنطال', 'Pack chemise + pantalon', 'منتج تجريبي مخفي إلى حين إضافة منتجاتك وأسعارك.', 'pack', 'draft', (select id from public.categories where slug = 'packs'), null)
   on conflict (id) do nothing;
 
   insert into public.product_variants (id, product_id, size, color_name, color_hex, sku, price, stock, weight_grams, sort_order)
@@ -1216,25 +1216,7 @@ begin
     ('22222222-2222-4222-8222-222222222222', 'bbbbbbbb-1111-4111-8111-111111111111', 1, 1)
   on conflict (product_id, variant_id) do nothing;
 
-  insert into public.reviews (id, product_id, customer_name, rating, comment, is_approved)
-  values
-    ('cccccccc-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111111', 'سعاد', 5, 'قماش ممتاز والتوصيل كان سريع.', true),
-    ('cccccccc-2222-4222-8222-222222222222', '22222222-2222-4222-8222-222222222222', 'كريم', 4, 'الباك مناسب والسعر معقول.', true)
-  on conflict (id) do nothing;
-
-  -- The `true` above is a lie, and deliberately so. validate_review() forces
-  -- is_approved := false on every INSERT, including this one, because that trigger
-  -- is the control that stops a customer approving their own review. The demo
-  -- reviews therefore arrive unapproved and are approved here with an UPDATE,
-  -- which is exactly the path the moderation screen uses. Do not "fix" this by
-  -- weakening the trigger.
-  update public.reviews
-     set is_approved = true
-   where id in (
-     'cccccccc-1111-4111-8111-111111111111',
-     'cccccccc-2222-4222-8222-222222222222'
-   )
-     and is_approved = false;
+  -- Demo reviews are deliberately omitted: only real customer feedback should be shown.
 end;
 $$;
 
@@ -1283,7 +1265,7 @@ create policy "Admins read carrier events"
 revoke all on public.guepex_webhook_events from anon, authenticated;
 grant select on public.guepex_webhook_events to authenticated;
 
--- ── Algerian phone validation ───────────────────────────────────────────────
+-- ── Tunisian phone validation ───────────────────────────────────────────────
 -- The original rule was `^[0-9+\s\-]{8,20}$`, which accepts "12345678". On cash
 -- on delivery the phone is the only way to confirm an order.
 create or replace function public.normalise_dz_phone(raw text)
@@ -1302,13 +1284,12 @@ immutable
 set search_path = ''
 as $$
   with cleaned as (select public.normalise_dz_phone(raw) as p)
-  select case
-    when p ~ '^0[5-7][0-9]{8}$' then true
-    when p ~ '^\+?213[5-7][0-9]{8}$' then true
-    when p ~ '^0[2-4][0-9]{7,8}$' then true
-    when p ~ '^\+?213[2-4][0-9]{7,8}$' then true
-    else false
-  end
+  select coalesce(
+    p ~ '^[0-9]{8}$'
+    or (left(p, 4) = '+216' and substring(p from 5) ~ '^[0-9]{8}$')
+    or (left(p, 3) = '216' and substring(p from 4) ~ '^[0-9]{8}$'),
+    false
+  )
   from cleaned;
 $$;
 
@@ -1370,7 +1351,11 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select case when p ~ '^\+?213' then '0' || regexp_replace(p, '^\+?213', '') else p end
+  select case
+    when left(p, 4) = '+216' then substring(p from 5)
+    when left(p, 3) = '216' then substring(p from 4)
+    else p
+  end
   from (select regexp_replace(coalesce(raw, ''), '[^0-9+]', '', 'g') as p) cleaned;
 $$;
 
@@ -1439,7 +1424,7 @@ begin
   end if;
 
   if not public.is_valid_dz_phone(new.phone) then
-    raise exception 'Invalid Algerian phone number' using errcode = 'check_violation';
+    raise exception 'Invalid Tunisian phone number' using errcode = 'check_violation';
   end if;
 
   if length(trim(coalesce(new.wilaya, ''))) < 2 or length(new.wilaya) > 80 then
@@ -2785,7 +2770,7 @@ as $$
     when 'fr' then jsonb_build_object(
       'new', 'Nouvelle commande', 'name', 'Nom', 'phone', 'Téléphone', 'wilaya', 'Wilaya',
       'delivery', 'Livraison', 'office', 'Bureau du transporteur', 'home', 'À domicile',
-      'total', 'Total', 'da', 'DA', 'note', 'Note', 'sep', ', ',
+      'total', 'Total', 'da', 'DT', 'note', 'Note', 'sep', ', ',
       'test', 'Message de test. Les notifications fonctionnent.')
     when 'en' then jsonb_build_object(
       'new', 'New order', 'name', 'Name', 'phone', 'Phone', 'wilaya', 'Wilaya',
@@ -2795,7 +2780,7 @@ as $$
     else jsonb_build_object(
       'new', 'طلبية جديدة', 'name', 'الاسم', 'phone', 'الهاتف', 'wilaya', 'الولاية',
       'delivery', 'التوصيل', 'office', 'مكتب التوصيل', 'home', 'إلى المنزل',
-      'total', 'المجموع', 'da', 'دج', 'note', 'ملاحظة', 'sep', '، ',
+      'total', 'المجموع', 'da', 'د.ت', 'note', 'ملاحظة', 'sep', '، ',
       'test', 'رسالة تجريبية. الإشعارات تعمل.')
   end;
 $$;
@@ -2947,7 +2932,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select 6;
+  select 7;
 $$;
 revoke all on function public.openstore_schema_version() from public;
 grant execute on function public.openstore_schema_version() to anon, authenticated;

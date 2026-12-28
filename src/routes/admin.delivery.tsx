@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link2Off, Plus, Trash2, Truck } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardBody, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/form";
@@ -11,7 +10,6 @@ import { LoadingState } from "@/components/ui/feedback";
 import { useI18n } from "@/lib/i18n-context";
 import { WILAYAS } from "@/lib/wilayas";
 import { useStoreSettings } from "@/lib/queries";
-import { saveStoreSettings } from "@/lib/admin";
 import { deleteZone, upsertZone, useDeliveryZones, type DeliveryZone } from "@/lib/delivery";
 
 export const Route = createFileRoute("/admin/delivery")({
@@ -28,63 +26,15 @@ function useDeliveryInvalidation() {
 
 function DeliveryPage() {
   const { t } = useI18n();
-  const { data: settings, isPending } = useStoreSettings();
+  const { isPending } = useStoreSettings();
   if (isPending) return <LoadingState />;
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="font-display text-2xl font-semibold">{t("admin.delivery.title")}</h1>
-      <CarrierCard
-        origin={settings?.guepex_from_wilaya ?? ""}
-        flatFee={settings?.delivery_fee_flat ?? 0}
-      />
+      <p className="text-sm text-on-surface-muted">{t("admin.delivery.tunisiaNote")}</p>
       <ZonesCard />
     </div>
-  );
-}
-
-function CarrierCard({ origin, flatFee }: { origin: string; flatFee: number }) {
-  const { t, locale } = useI18n();
-  const invalidate = useDeliveryInvalidation();
-
-  const saveOrigin = useMutation({
-    mutationFn: (value: string) => saveStoreSettings({ guepex_from_wilaya: value || null }),
-    onSuccess: invalidate,
-    onError: (error: Error) => toast.error(error.message),
-  });
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Truck size={18} className="text-primary" aria-hidden="true" />
-          {t("admin.delivery.carrier")}
-        </CardTitle>
-        <Badge tone="neutral">
-          <Link2Off size={12} aria-hidden="true" />
-          {t("admin.delivery.notConfigured")}
-        </Badge>
-      </CardHeader>
-      <CardBody className="flex flex-col gap-4">
-        <Field
-          label={t("admin.delivery.origin")}
-          hint={t("admin.delivery.originHint")}
-          className="max-w-md"
-        >
-          <Select value={origin} onChange={(event) => saveOrigin.mutate(event.target.value)}>
-            <option value="">{t("checkout.selectWilaya")}</option>
-            {WILAYAS.map((w) => (
-              <option key={w.code} value={w.fr}>
-                {String(w.code).padStart(2, "0")} — {locale === "ar" ? w.ar : w.fr}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <p className="text-xs text-on-surface-muted">
-          {t("admin.delivery.flatNote", { fee: flatFee })}
-        </p>
-      </CardBody>
-    </Card>
   );
 }
 
@@ -118,8 +68,7 @@ function ZoneForm() {
   const { t, locale } = useI18n();
   const invalidate = useDeliveryInvalidation();
   const [wilaya, setWilaya] = useState("");
-  const [fee, setFee] = useState("600");
-  const [pickup, setPickup] = useState("");
+  const [fee, setFee] = useState("7");
   const [eta, setEta] = useState("3");
 
   const save = useMutation({
@@ -127,8 +76,7 @@ function ZoneForm() {
       upsertZone({
         wilaya,
         fee: Number(fee) || 0,
-        // Empty means pickup is not offered here, which is different from free.
-        stopdesk_fee: pickup.trim() === "" ? null : Math.max(0, Number(pickup) || 0),
+        stopdesk_fee: null,
         eta_days: Number(eta) || 1,
       }),
     onSuccess: () => {
@@ -139,7 +87,7 @@ function ZoneForm() {
   });
 
   return (
-    <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_1fr_auto] sm:items-end">
+    <div className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
       <Field label={t("checkout.wilaya")}>
         <Select value={wilaya} onChange={(event) => setWilaya(event.target.value)}>
           <option value="">{t("checkout.selectWilaya")}</option>
@@ -156,16 +104,6 @@ function ZoneForm() {
           min={0}
           value={fee}
           onChange={(event) => setFee(event.target.value)}
-          dir="ltr"
-          className="font-mono"
-        />
-      </Field>
-      <Field label={t("admin.delivery.pickupFee")} hint={t("admin.delivery.pickupHint")}>
-        <Input
-          type="number"
-          min={0}
-          value={pickup}
-          onChange={(event) => setPickup(event.target.value)}
           dir="ltr"
           className="font-mono"
         />
@@ -206,13 +144,6 @@ function ZoneRow({ zone }: { zone: DeliveryZone }) {
       <span className="flex items-center gap-4 text-sm">
         <span className="font-mono" dir="ltr">
           {zone.fee}
-        </span>
-        <span
-          className="font-mono text-xs text-on-surface-muted"
-          dir="ltr"
-          title={t("admin.delivery.pickupFee")}
-        >
-          {zone.stopdesk_fee === null ? "—" : `⌂ ${zone.stopdesk_fee}`}
         </span>
         <span className="font-mono text-xs text-on-surface-muted" dir="ltr">
           {zone.eta_days}d

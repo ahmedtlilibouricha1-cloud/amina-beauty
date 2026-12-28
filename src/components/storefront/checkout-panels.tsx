@@ -24,7 +24,7 @@ export function AddressFields({
 
   // Restrict the picker to wilayas the owner actually serves. An empty list
   // means everywhere. The database enforces the same rule, so this is courtesy
-  // rather than control — but offering 69 options when 6 are served is how a
+  // rather than control — but offering 24 governorates when 6 are served is how a
   // buyer picks one that gets rejected at the last step.
   const allowed = settings?.delivery_wilayas ?? [];
   const deliverable =
@@ -53,9 +53,9 @@ export function AddressFields({
           inputMode="tel"
           dir="ltr"
           autoComplete="tel"
-          placeholder="0555 12 34 56"
+          placeholder="20 123 456"
           required
-          pattern="[0-9+\s\-]{8,20}"
+          pattern={String.raw`(?:[0-9][ -]?){8}|\+216[ -]?(?:[0-9][ -]?){8}`}
         />
       </Field>
 
@@ -132,7 +132,7 @@ export function AddressFields({
 }
 
 /** Cash-on-delivery reassurance. Above the fold on purpose: it is the reason
- *  a first-time Algerian buyer completes the order. */
+ *  a first-time Tunisian buyer completes the order. */
 export function CodNotice() {
   const { t } = useI18n();
   return (
