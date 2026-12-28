@@ -3,12 +3,12 @@ import { z } from "zod";
 import { defineTool, maybe, must, type ToolContext } from "./define";
 
 /**
- * Delivery prices per Tunisian governorate. They are money, so a change takes the two-step
+ * Delivery prices per wilaya. They are money, so a change takes the two-step
  * confirm. The database recomputes order totals from these rows; nothing here
  * touches orders.
  */
 
-const TND = z.number().int().min(0).max(1_000_000);
+const DZD = z.number().int().min(0).max(1_000_000);
 
 function listZones(server: McpServer, ctx: ToolContext) {
   defineTool(server, ctx, {
@@ -16,8 +16,8 @@ function listZones(server: McpServer, ctx: ToolContext) {
     title: "List delivery prices",
     kind: "read",
     description:
-      "Delivery prices per wilaya in Tunisian dinars: fee (to the home), stopdesk_fee (pickup at the carrier's office, null means not offered), eta_days, is_active.",
-    input: z.object({ wilaya: z.string().optional().describe("Only this wilaya, exact governorate name.") }),
+      "Delivery prices per wilaya in dinar: fee (to the home), stopdesk_fee (pickup at the carrier's office, null means not offered), eta_days, is_active.",
+    input: z.object({ wilaya: z.string().optional().describe("Only this wilaya, exact name.") }),
     run: async ({ wilaya }) => {
       let query = ctx.db
         .from("delivery_zones")
@@ -25,15 +25,15 @@ function listZones(server: McpServer, ctx: ToolContext) {
         .order("wilaya");
       if (wilaya) query = query.eq("wilaya", wilaya);
       const rows = must(await query);
-      return { text: `${rows.length} governorate(s).`, data: rows };
+      return { text: `${rows.length} wilaya(s).`, data: rows };
     },
   });
 }
 
 const ZONE = z.object({
   wilaya: z.string().min(2).describe("Exact name as list_delivery_prices shows it."),
-  fee: TND.optional(),
-  stopdesk_fee: TND.nullable().optional(),
+  fee: DZD.optional(),
+  stopdesk_fee: DZD.nullable().optional(),
   eta_days: z.number().int().min(1).max(30).optional(),
   is_active: z.boolean().optional().describe("false stops delivery to this wilaya."),
 });

@@ -1,6 +1,6 @@
 /* ar copy only the shop owner reads. Split from ar.ts for the 250-line limit. */
 export const arAdmin = {
-  aadmin.login.titlea: "دخول الإدارة",
+  "admin.login.title": "دخول الإدارة",
   "admin.login.body": "ادخل بحساب المتجر لإدارة المنتجات والطلبات.",
   "admin.login.email": "البريد الإلكتروني",
   "admin.login.password": "كلمة المرور",

@@ -45,7 +45,6 @@ export const enAdmin = {
   "admin.settings.returnsDays": "Return window (days)",
   "admin.settings.saved": "Settings saved",
   "admin.delivery.title": "Delivery settings",
-  "admin.delivery.tunisiaNote": "Delivery prices are in Tunisian dinars (TND). Set a flat fee or a different fee for each governorate.",
   "admin.delivery.origin": "Shipping wilaya",
   "admin.delivery.originHint": "The wilaya you dispatch from.",
   "admin.delivery.carrier": "Carrier",

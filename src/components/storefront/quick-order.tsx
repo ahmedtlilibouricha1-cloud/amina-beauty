@@ -4,16 +4,17 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AddressFields } from "@/components/storefront/checkout-panels";
 import { CopyBox } from "@/components/storefront/copy-box";
+import { DeliveryChoice } from "@/components/storefront/delivery-choice";
 import { isDemoShop } from "@/components/storefront/demo-banner";
 import { EMPTY_CHECKOUT_FORM, toCustomer, type CheckoutForm } from "@/lib/checkout-form";
-import { resolveDelivery, useDeliveryZones } from "@/lib/delivery";
+import { pickupFee, resolveDelivery, useDeliveryZones } from "@/lib/delivery";
 import { formatDzd } from "@/lib/format";
 import { useI18n } from "@/lib/i18n-context";
 import { placeOrder } from "@/lib/order";
 import { useStoreSettings, type CatalogueVariant } from "@/lib/queries";
 
 /**
- * The order form on the product page. Most Tunisian buyers order where they pick
+ * The order form on the product page. Most Algerian buyers order where they pick
  * the size, without a cart: this places the chosen variant straight away, with
  * the same fields and the same database checks as the checkout. The cart stays
  * for buyers who want several products. Totals here are display only; the
@@ -46,6 +47,8 @@ export function QuickOrder({
     subtotal,
     form.delivery_method,
   );
+  const homeFee = resolveDelivery(settings ?? null, zones ?? [], wilaya, subtotal).fee;
+  const pickup = pickupFee(zones ?? [], wilaya);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -91,7 +94,22 @@ export function QuickOrder({
         </p>
       )}
       <AddressFields form={form} onChange={setForm} />
-
+      <DeliveryChoice
+        wilaya={form.wilaya}
+        homeFee={homeFee}
+        // Free delivery covers pickup too, so both options show the same 0.
+        pickupFee={pickup === null ? null : delivery.source === "free" ? 0 : pickup}
+        method={form.delivery_method}
+        officeId={form.stopdesk_id}
+        onChange={({ method, officeId, officeName }) =>
+          setForm({
+            ...form,
+            delivery_method: method,
+            stopdesk_id: officeId,
+            stopdesk_name: officeName,
+          })
+        }
+      />
       <dl className="flex flex-col gap-2 rounded-[12px] bg-surface-mid p-4 text-sm">
         {row(t("cart.subtotal"), formatDzd(subtotal, locale))}
         {row(
