@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { WILAYAS, carrierWilaya } from "./wilayas";
-
-describe("wilayas", () => {
-  it("lists the 69 wilayas, numbered 1 to 69", () => {
-    expect(WILAYAS).toHaveLength(69);
-    expect(WILAYAS.map((w) => w.code)).toEqual(Array.from({ length: 69 }, (_, i) => i + 1));
-    expect(WILAYAS.find((w) => w.code === 59)?.fr).toBe("Aflou");
-    expect(WILAYAS.find((w) => w.code === 69)?.fr).toBe("El Abiodh Sidi Cheikh");
+import { WILAYAS, carrierWilaya, wilayaLabel } from "./wilayas";
+describe("Tunisian governorates", () => {
+  it("lists all 24 governorates", () => {
+    expect(WILAYAS).toHaveLength(24);
+    expect(WILAYAS.map((w) => w.code)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
+    expect(WILAYAS.find((w) => w.code === 15)?.fr).toBe("Sfax");
+    expect(WILAYAS.find((w) => w.code === 22)?.ar).toBe("قفصة");
   });
-
-  it("sends the carrier the parent of a 2026 wilaya, and every other name as is", () => {
-    expect(carrierWilaya("Aflou")).toBe("Laghouat");
-    expect(carrierWilaya("Messaad")).toBe("Djelfa");
-    expect(carrierWilaya("Bou Saada")).toBe("M'Sila");
-    expect(carrierWilaya("Alger")).toBe("Alger");
+  it("renders each governorate in the selected language", () => {
+    expect(wilayaLabel("Sfax", "ar")).toBe("صفاقس");
+    expect(wilayaLabel("قفصة", "fr")).toBe("Gafsa");
+  });
+  it("does not rewrite a Tunisian governorate name", () => {
+    expect(carrierWilaya("Sfax")).toBe("Sfax");
   });
 });

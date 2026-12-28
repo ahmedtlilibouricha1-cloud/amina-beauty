@@ -1,6 +1,6 @@
 /* fr copy only the shop owner reads. Split from fr.ts for the 250-line limit. */
 export const frAdmin = {
-  "admin.login.title": "Connexion admin",
+  aadmin.login.titlea: "Connexion admin",
   "admin.login.body": "Connectez-vous pour gérer vos produits et commandes.",
   "admin.login.email": "E-mail",
   "admin.login.password": "Mot de passe",

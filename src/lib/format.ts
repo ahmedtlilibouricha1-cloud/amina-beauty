@@ -3,31 +3,29 @@
  *
  * Money is an integer number of dinar everywhere in the database. These
  * functions format, they never do arithmetic — all money math happens in
- * Postgres, so no float ever touches a price.
+ * Postgres, so no float ever touches a price. Prices in this shop are TND.
  *
- * Prices always render in Western digits, even inside Arabic text. Algerian
- * commerce quotes prices in Western numerals, and Arabic-Indic digits in a
- * price tag read as foreign. The unit suffix differs by language though, so
- * both are provided.
+ * Prices always render in Western digits, including Arabic storefronts. The unit
+ * suffix is localized as DT, د.ت or TND.
  */
 
 import type { Locale } from "./i18n";
 
 const UNIT: Record<Locale, string> = {
-  ar: "دج",
-  fr: "DA",
-  en: "DA",
+  ar: "د.ت",
+  fr: "DT",
+  en: "TND",
 };
 
-/** "2 500 دج" in Arabic, "2 500 DA" in French and English. */
-export function formatDzd(amount: number, locale: Locale = "ar"): string {
+/** "2 500 د.ت" in Arabic, "2 500 DT" in French and "2 500 TND" in English. */
+export function formatTnd(amount: number, locale: Locale = "ar"): string {
   const digits = new Intl.NumberFormat("en-US").format(Math.round(amount));
   return `${digits} ${UNIT[locale]}`;
 }
 
 const DATE_LOCALE: Record<Locale, string> = {
-  ar: "ar-DZ",
-  fr: "fr-DZ",
+  ar: "ar-TN",
+  fr: "fr-TN",
   en: "en-GB",
 };
 
@@ -83,3 +81,6 @@ export function slugify(input: string): string {
     .replace(/^-|-$/g, "")
     .slice(0, 80);
 }
+
+/** Backwards-compatible alias for existing UI imports. */
+export const formatDzd = formatTnd;

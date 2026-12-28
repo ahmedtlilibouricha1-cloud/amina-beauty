@@ -4,7 +4,7 @@ import { getSupabase } from "./supabase/client";
 /**
  * A phone number's track record, for the order queue. Counted in the database
  * across every order, not just the page on screen, and normalised there so
- * "+213 555..." and "0555..." are one buyer.
+ * "+216 20..." and local "20..." numbers are the same buyer.
  */
 export type PhoneHistory = {
   phone: string;
@@ -17,7 +17,7 @@ export type PhoneHistory = {
 /** Mirrors `canonical_dz_phone()` so a row can find its own history. */
 export function canonicalPhone(raw: string): string {
   const p = raw.replace(/[^0-9+]/g, "");
-  return /^\+?213/.test(p) ? `0${p.replace(/^\+?213/, "")}` : p;
+  return /^\+?216/.test(p) ? p.replace(/^\+?216/, "") : p;
 }
 
 async function fetchHistory(phones: string[]): Promise<Map<string, PhoneHistory>> {
