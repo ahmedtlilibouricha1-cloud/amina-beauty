@@ -13,13 +13,14 @@ import { test, expect } from "@playwright/test";
  */
 
 const CUSTOMER = "E2E-TEST";
-const PHONE = "0555111222";
+const PHONE = "20123456";
 
 test.describe("buyer journey", () => {
   test("browse, add to cart, check out, and track the order", async ({ page }) => {
     // 1. Catalogue
     await page.goto("/", { waitUntil: "networkidle" });
     const firstProduct = page.locator('.product-grid a[href^="/product/"]').first();
+    test.skip((await firstProduct.count()) === 0, "No published products yet; add a Tunisian product first.");
     await expect(firstProduct).toBeVisible();
     const productPath = await firstProduct.getAttribute("href");
     expect(productPath).toBeTruthy();
@@ -45,7 +46,7 @@ test.describe("buyer journey", () => {
     await page.getByLabel(/الاسم الكامل/).fill(CUSTOMER);
     await page.getByLabel(/رقم الهاتف/).fill(PHONE);
     await page.getByLabel(/^الولاية/).selectOption({ index: 1 });
-    await page.getByLabel(/العنوان الكامل/).fill("10 rue des tests, Alger");
+    await page.getByLabel(/العنوان الكامل/).fill("10 rue des tests, Sfax");
 
     await page.getByRole("button", { name: /تأكيد الطلب/ }).click();
 
@@ -63,7 +64,9 @@ test.describe("buyer journey", () => {
 
   test("an invalid phone is rejected by the database, not just the browser", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator('.product-grid a[href^="/product/"]').first().click();
+    const firstProduct = page.locator('.product-grid a[href^="/product/"]').first();
+    test.skip((await firstProduct.count()) === 0, "No published products yet; add a Tunisian product first.");
+    await firstProduct.click();
     await page.getByRole("button", { name: /أضف إلى السلة/ }).click();
     await page
       .locator("dialog[open]")
@@ -81,7 +84,7 @@ test.describe("buyer journey", () => {
     await page.getByRole("button", { name: /تأكيد الطلب/ }).click();
 
     // The database's own message must surface, not a generic failure.
-    await expect(page.getByRole("alert")).toContainText(/Invalid Algerian phone/i, {
+    await expect(page.getByRole("alert")).toContainText(/Invalid Tunisian phone/i, {
       timeout: 20_000,
     });
   });

@@ -6,7 +6,7 @@ import type { Page } from "@playwright/test";
  *
  * Horizontal overflow is the defect that makes a phone storefront feel broken:
  * the page can be dragged sideways, the sticky bottom bar detaches from the
- * viewport, and the layout looks like it was never meant for a phone. Algerian
+ * viewport, and the layout looks like it was never meant for a phone. Tunisian
  * buyers are overwhelmingly on phones, and a large share of those are 360px
  * Android devices, not 390px iPhones, so the narrow end is where this is
  * measured first.
