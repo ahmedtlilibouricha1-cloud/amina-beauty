@@ -1149,16 +1149,18 @@ grant all on storage.objects to authenticated;
 -- =============================================================================
 
 insert into public.store_settings (
-  id, name, tagline, description,
+  id, name, tagline, description, tagline_fr, description_fr,
   legal_name, nif, rc_number, phone, whatsapp, address,
   delivery_fee_flat, delivery_wilayas, delivery_eta_days, returns_days,
   free_shipping_threshold
 ) values (
   1,
   'OpenStore TN',
-  'متجرك الإلكتروني — الدفع عند الاستلام',
-  'This is the demo shop created by supabase/schema.sql. Edit it in Settings, or delete the demo products and add your own.',
-       null, null, null, null, null,
+  'تسوق بسهولة وادفع عند الاستلام',
+  'اكتشف منتجات المتجر واطلب بسهولة، مع الدفع عند الاستلام.',
+  'Achetez simplement et payez à la livraison.',
+  'Découvrez les produits de la boutique et commandez facilement, avec paiement à la livraison.',
+  null, null, null, null, null,
   null,
   7,
   -- Empty means every governorate. It was a list of Arabic names, which the checkout
