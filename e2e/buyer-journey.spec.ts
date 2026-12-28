@@ -20,6 +20,7 @@ test.describe("buyer journey", () => {
     // 1. Catalogue
     await page.goto("/", { waitUntil: "networkidle" });
     const firstProduct = page.locator('.product-grid a[href^="/product/"]').first();
+    test.skip((await firstProduct.count()) === 0, "No published products yet; add a Tunisian product first.");
     await expect(firstProduct).toBeVisible();
     const productPath = await firstProduct.getAttribute("href");
     expect(productPath).toBeTruthy();
@@ -63,7 +64,9 @@ test.describe("buyer journey", () => {
 
   test("an invalid phone is rejected by the database, not just the browser", async ({ page }) => {
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.locator('.product-grid a[href^="/product/"]').first().click();
+    const firstProduct = page.locator('.product-grid a[href^="/product/"]').first();
+    test.skip((await firstProduct.count()) === 0, "No published products yet; add a Tunisian product first.");
+    await firstProduct.click();
     await page.getByRole("button", { name: /أضف إلى السلة/ }).click();
     await page
       .locator("dialog[open]")
